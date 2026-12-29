@@ -1,0 +1,737 @@
+.shell {
+	--pad: var(--semantic-dimension-space-padding-medium);
+	--gap: var(--semantic-dimension-space-gap-small);
+	--border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-font-family-ui);
+	height: 100%;
+	width: 100%;
+	min-height: 0;
+	overflow: auto;
+	container-type: inline-size;
+}
+.shell h1,
+.shell h2 {
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+	line-height: 1.4;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.shell h1 {
+	font-size: 1.3em;
+}
+.shell h2 {
+	font-size: 1.12em;
+}
+.board,
+.center,
+.block {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+.board,
+.center {
+	padding: var(--pad);
+	margin-inline: auto;
+	max-width: 95em;
+}
+.center {
+	max-width: 56em;
+}
+.row,
+.bar {
+	display: flex;
+	align-items: center;
+	gap: var(--gap);
+	flex-wrap: wrap;
+}
+.bar {
+	justify-content: space-between;
+	overflow-wrap: anywhere;
+}
+.line {
+	border-bottom: var(--border);
+	padding-block-end: var(--gap);
+	overflow-wrap: anywhere;
+}
+.line button {
+	max-width: 100%;
+	height: auto;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+.projectHeader {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: var(--gap);
+}
+.projectHeader h1 {
+	font-size: 1.1em;
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.location {
+	flex-basis: 100%;
+	color: var(--semantic-color-text-secondary);
+	padding-inline: var(--gap);
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.drawerViewport {
+	justify-content: flex-end;
+}
+.drawer {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(96rem, 95vw);
+	block-size: 100dvh;
+	max-block-size: 100dvh;
+	padding: 0;
+	border-radius: 0;
+	padding-block-start: var(--safe-area-inset-top, 0px);
+	padding-block-end: var(--safe-area-inset-bottom, 0px);
+}
+.drawerHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-shrink: 0;
+	padding: var(--semantic-dimension-space-padding-medium);
+	border-bottom: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+.history {
+	flex: 1;
+	scrollbar-gutter: stable;
+}
+.node {
+	display: flex;
+	align-items: center;
+	gap: var(--gap);
+	height: 3.55em;
+	white-space: nowrap;
+}
+.node svg {
+	flex: none;
+	height: 100%;
+	color: var(--semantic-color-icon-secondary);
+}
+.node .nodeLabel {
+	height: 100%;
+	flex: 1;
+	justify-content: flex-start;
+	overflow: hidden;
+	min-width: 0;
+	white-space: nowrap;
+	color: var(--semantic-color-text-primary);
+	text-align: left;
+	padding-inline: 0;
+	background: transparent;
+}
+.node .nodeLabel:hover {
+	text-decoration: underline;
+	background: transparent;
+}
+.node .nodeLabel[aria-current] {
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+.commit > span {
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.commit .meta {
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+	font-weight: normal;
+}
+.board {
+	padding: 0;
+	max-width: none;
+	height: 100%;
+	min-height: 15em;
+	gap: 0;
+	--projects-canvas: var(--semantic-color-background-canvas);
+	--projects-ink: var(--semantic-color-text-secondary);
+	--projects-accent: var(--semantic-color-text-link);
+	--projects-tint: color-mix(in srgb, var(--semantic-color-text-primary) 3%, var(--projects-canvas));
+}
+.projectHeader {
+	padding: var(--gap) var(--pad);
+	border-bottom: var(--border);
+}
+.split,
+.sheet,
+.rail,
+.toolbar,
+.actions,
+.headCell,
+.railTitle {
+	display: flex;
+	min-width: 0;
+	min-height: 0;
+}
+.split,
+.sheet,
+.history {
+	flex: 1;
+}
+.sheet,
+.rail {
+	flex-direction: column;
+	container-type: inline-size;
+}
+.rail {
+	flex: none;
+	overflow: hidden;
+}
+.railTitle,
+.toolbar {
+	align-items: center;
+	flex: none;
+	min-height: 3em;
+	padding: var(--gap) var(--pad);
+	box-sizing: border-box;
+	gap: var(--gap);
+	border-bottom: var(--border);
+}
+.railTitle strong {
+	flex: 1;
+	white-space: nowrap;
+}
+.railTitle > svg {
+	color: var(--projects-ink);
+}
+.history {
+	min-height: 0;
+	overflow: auto;
+	padding-inline: var(--gap);
+	overscroll-behavior: contain;
+	scrollbar-gutter: auto;
+}
+.history .nodeLabel {
+	height: 100%;
+}
+.history .nodeLabel:disabled {
+	opacity: 1;
+	cursor: default;
+	text-decoration: none;
+}
+.history .nodeLabel[aria-current] {
+	color: var(--projects-accent);
+}
+.node .commit {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+	line-height: 1.45;
+}
+.node .meta {
+	display: flex;
+	gap: 0.5em;
+	align-items: center;
+	font-size: 0.92em;
+}
+.node .meta b {
+	flex: none;
+	color: var(--projects-accent);
+}
+.node .meta time {
+	margin-left: auto;
+}
+.node .meta span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.node:first-child {
+	height: 2.65em;
+}
+@container (width < 18rem) {
+	.node .meta time {
+		display: none;
+	}
+	.railTitle {
+		padding-inline: var(--gap);
+	}
+	.railTitle > svg {
+		display: none;
+	}
+	.history {
+		padding-inline: 0;
+	}
+	.node {
+		gap: 0;
+	}
+}
+.toolbar {
+	flex-wrap: wrap;
+	white-space: nowrap;
+}
+.toolbar .count {
+	color: var(--projects-ink);
+	font-variant-numeric: tabular-nums;
+	margin-right: auto;
+}
+.toolbar .query {
+	width: clamp(8em, 22cqw, 16em);
+	min-width: 0;
+}
+.actions {
+	align-items: center;
+	flex: none;
+	gap: 0;
+}
+.toolbar .actions {
+	border-inline-start: var(--border);
+	padding-inline-start: 4px;
+}
+.sheet > .bar,
+.sheet > .notice,
+.sheet > .block {
+	padding: var(--gap) var(--pad);
+}
+.notice,
+.body {
+	overflow-wrap: anywhere;
+	user-select: text;
+	max-height: 8em;
+	overflow: auto;
+}
+.body {
+	white-space: pre-wrap;
+	max-height: none;
+}
+.sheet > .block {
+	overflow: auto;
+	min-height: 0;
+}
+@container (width < 38rem) {
+	.toolbar {
+		padding-inline: var(--gap);
+		gap: 4px;
+	}
+	.actionText {
+		display: none;
+	}
+	.toolbar > button {
+		gap: 0;
+		padding-inline: 5px;
+	}
+	.toolbar .query {
+		flex: 1;
+		min-width: 5em;
+	}
+	.toolbar .count {
+		display: none;
+	}
+}
+@container (width < 27rem) {
+	.toolbar .listTitle {
+		display: none;
+	}
+	.toolbar .actions {
+		margin-left: auto;
+	}
+	.toolbar .query {
+		width: 7em;
+	}
+}
+@container (width < 19rem) {
+	.toolbar .query {
+		flex-basis: 100%;
+	}
+	.toolbar {
+		padding: 5px 2px;
+		gap: 2px;
+	}
+	.toolbar .actions {
+		border: none;
+		padding: 0;
+	}
+}
+.divider,
+.colGrip {
+	border: 0;
+	margin: 0;
+	box-sizing: border-box;
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+	outline: none;
+	background: none;
+	position: relative;
+	z-index: 5;
+	flex: none;
+	width: 8px;
+	height: auto;
+	padding: 0;
+	align-self: stretch;
+}
+.divider:before,
+.colGrip:before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 50%;
+	width: 1px;
+	background: var(--semantic-color-border-secondary);
+}
+.divider:after {
+	content: "";
+	position: absolute;
+	inset: calc(50% - 15px) auto auto calc(50% - 1px);
+	width: 3px;
+	height: 30px;
+	border-radius: 4px;
+	background: var(--semantic-color-border-primary);
+}
+.divider:is(:focus-visible, :hover, [data-drag]):before,
+.colGrip:is(:focus-visible, :hover, [data-drag]):before {
+	width: 2px;
+	background: var(--projects-accent);
+}
+.colGrip {
+	position: absolute;
+	inset: 0 0 0 auto;
+}
+.colGrip:before {
+	background: none;
+	left: auto;
+	right: 0;
+}
+.sheet .scroll {
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scroll-padding-inline-start: var(--projects-frozen);
+	scroll-padding-top: 40px;
+	isolation: isolate;
+	scrollbar-width: auto;
+}
+.scroll .grid {
+	table-layout: fixed;
+	min-width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	text-align: left;
+	font-variant-numeric: tabular-nums;
+	user-select: text;
+}
+.scroll .grid :is(th, td) {
+	box-sizing: border-box;
+	padding: 0;
+	white-space: normal;
+	border-inline-end: var(--border);
+	border-block-end: var(--border);
+	position: relative;
+	vertical-align: middle;
+	line-height: 1.5;
+	text-align: left;
+	overflow-wrap: anywhere;
+	background: var(--projects-canvas);
+	height: 2.65em;
+}
+.scroll .grid th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--projects-tint);
+	height: 2.5em;
+	color: var(--projects-ink);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+.scroll .grid :is(th, td):first-child {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	box-shadow: 2px 0 4px color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+}
+.scroll .grid th:first-child {
+	z-index: 3;
+}
+.grid .headCell {
+	user-select: none;
+	gap: 3px;
+	align-items: center;
+	padding: 0 6px 0 10px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.headCell .kind {
+	display: inline-flex;
+	color: var(--semantic-color-icon-secondary);
+	align-items: center;
+	flex-shrink: 0;
+}
+.headCell .kind svg {
+	width: 1em;
+	height: 1em;
+}
+.headCell .sort,
+.headCell .filter {
+	padding: 0;
+	color: inherit;
+	min-width: 0;
+	flex: none;
+}
+.headCell .sort {
+	font-weight: inherit;
+}
+.headCell .filter {
+	margin-left: auto;
+	width: 20px;
+}
+.headCell .filter[data-active="true"],
+.grid th:not([aria-sort="none"]) .headCell {
+	color: var(--projects-accent);
+}
+.headCell .filter[data-active="true"] {
+	background: color-mix(in srgb, var(--semantic-color-text-link) 10%, var(--semantic-color-background-canvas));
+}
+.grid tbody tr:hover td {
+	background: var(--projects-tint);
+}
+.grid td[data-col="0"] {
+	color: var(--projects-ink);
+}
+.grid td[data-col="2"] {
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+.grid .value,
+.grid .cellButton,
+.grid .activeCell {
+	font: inherit;
+	color: inherit;
+	display: block;
+	text-align: left;
+	padding: 0.43em 0.68em;
+	margin: 0;
+	box-sizing: border-box;
+	min-height: 2.6em;
+	width: 100%;
+	white-space: pre-wrap;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+.grid .cellButton,
+.grid .activeCell {
+	cursor: text;
+	border: none;
+	background: none;
+	outline: none;
+	border-radius: 0;
+	height: 100%;
+}
+.grid .cellButton:has(svg) {
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+}
+.grid .cellButton svg {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	color: var(--projects-ink);
+	opacity: 0;
+}
+.grid .cellButton:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+	opacity: 1;
+}
+.grid td[data-changed] {
+	background: color-mix(in srgb, var(--projects-accent) 5%, var(--projects-canvas));
+}
+.grid .activeCell {
+	field-sizing: content;
+	resize: none;
+	max-height: 14em;
+	overflow: auto;
+	vertical-align: middle;
+}
+.scroll .grid td:has(button:hover:not([aria-expanded="true"])) {
+	box-shadow: inset 0 0 0 1px var(--semantic-color-border-primary);
+}
+.scroll .grid td:is(:focus-within, :has([aria-expanded="true"])) {
+	box-shadow: inset 0 0 0 2px var(--projects-accent);
+	background: var(--projects-canvas);
+}
+.chip {
+	--color: var(--semantic-color-text-secondary);
+	background: color-mix(in srgb, var(--color) 14%, var(--semantic-color-background-canvas));
+	color: color-mix(in srgb, var(--color) 68%, var(--semantic-color-text-primary));
+	display: inline-block;
+	padding: 0 0.65em;
+	line-height: 1.55;
+	border-radius: 1em;
+	max-width: 100%;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+	vertical-align: middle;
+	font-weight: normal;
+}
+.chip[data-tone="blue"] {
+	--color: var(--semantic-color-text-information);
+}
+.chip[data-tone="green"] {
+	--color: var(--semantic-color-text-positive);
+}
+.chip[data-tone="red"] {
+	--color: var(--semantic-color-text-negative);
+}
+.chip[data-tone="orange"] {
+	--color: var(--semantic-color-text-warning);
+}
+.chip[data-tone="teal"] {
+	--color: var(--semantic-color-background-fill-data-viz-400);
+}
+.chip[data-tone="purple"] {
+	--color: var(--semantic-color-background-fill-data-viz-700);
+}
+.popup {
+	max-width: min(24rem, 90vw);
+	padding: var(--semantic-dimension-space-padding-small);
+}
+.choices,
+.optionPanel {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 2px;
+}
+.choices {
+	max-height: min(31rem, 60vh);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.choices button {
+	justify-content: flex-start;
+	text-align: start;
+	height: auto;
+	min-height: 2em;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.choices button[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--semantic-color-text-link) 10%, var(--semantic-color-background-canvas));
+}
+.optionPanel {
+	width: 14em;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+.optionPanel .choices button {
+	justify-content: space-between;
+}
+.savePanel {
+	width: 22em;
+	padding: var(--semantic-dimension-space-padding-medium);
+}
+
+.toolbar {
+	min-height: 49px;
+}
+.railTitle {
+	min-height: 49px;
+}
+.grid th:not([aria-sort="none"]) .kind:first-child {
+	display: none;
+}
+.grid th[data-col="0"] .headCell {
+	padding-inline-start: 6px;
+}
+.grid .headCell .sort {
+	flex-shrink: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.optionPanel .choices button {
+	padding-block: 2px;
+	min-height: 1.9em;
+	color: var(--semantic-color-text-link);
+}
+.optionPanel .choices {
+	max-height: min(29rem, calc(var(--available-height, 75vh) - 100px), 60vh);
+}
+@container (width < 20rem) {
+	.scroll .grid :is(th, td):first-child {
+		position: relative;
+		left: auto;
+		box-shadow: none;
+	}
+	.scroll .grid th:first-child {
+		position: sticky;
+		top: 0;
+	}
+	.sheet .scroll {
+		scroll-padding-inline-start: 0;
+	}
+	.grid .headCell {
+		gap: 1px;
+	}
+	.grid .headCell .kind:first-child {
+		display: none;
+	}
+}
+.grid .cellButton[data-editing="true"] {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.grid th:not([data-col="0"]) {
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.grid th:not([data-col="0"]) .headCell,
+.grid th:not([data-col="0"]) .sort {
+	cursor: grab;
+}
+.scroll .grid th[data-moving] {
+	cursor: grabbing;
+	color: var(--projects-accent);
+	background: color-mix(in srgb, var(--projects-accent) 14%, var(--projects-canvas));
+}
+.scroll .grid th[data-insert="before"] {
+	box-shadow: inset 3px 0 var(--projects-accent);
+}
+.scroll .grid th[data-insert="after"] {
+	box-shadow: inset -3px 0 var(--projects-accent);
+}
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	max-width: 34em;
+}
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap);
+}
+.field > span {
+	color: var(--semantic-color-text-secondary);
+}
+.check {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--semantic-dimension-space-gap-small);
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.check button {
+	flex: none;
+	margin-top: 0.15em;
+}

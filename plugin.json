@@ -1,0 +1,15 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "pi-roam.project-management",
+  "version": "0.7.0",
+  "title": "Pi-Roam-Project-Management",
+  "description": "Coding 侧栏 · 项目需求清单、人工编辑与 Git 历史",
+  "requires": [
+    "pi.coding",
+    "pi.files",
+    "pi.environments",
+    "pi.sessions",
+    "pi.transcript"
+  ],
+  "icon": "folder"
+}
