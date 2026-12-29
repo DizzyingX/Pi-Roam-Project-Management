@@ -161,6 +161,11 @@ it("moves the table with the mouse wheel inside a Coding side pane", async (t) =
 	const first = await page.screen.findByText("滚轮测试 1");
 	await page.loaded();
 	const area = page.screen.getByLabelText("需求清单横向滚动区");
+	const shell = area.closest("section")!;
+	const board = shell.firstElementChild as HTMLElement;
+	const boardWidth = board.getBoundingClientRect().width;
+	const shellWidth = shell.getBoundingClientRect().width;
+	assert.ok(Math.abs(boardWidth - shellWidth) < 2, `工作区应铺满面板宽度: board=${boardWidth}, shell=${shellWidth}`);
 	assert.ok(area.scrollHeight > area.clientHeight, "侧栏中的表格区域应产生纵向滚动");
 	await page.user.hover(first);
 	await page.user.mouse.wheel(160);

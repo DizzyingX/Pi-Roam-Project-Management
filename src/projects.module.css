@@ -745,6 +745,11 @@
 
 [data-pane-body] .board {
 	flex: 1;
+	width: 100%;
 	height: auto;
 	min-height: 0;
+}
+
+[data-pane-body] .center {
+	width: 100%;
 }
