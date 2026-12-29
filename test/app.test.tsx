@@ -21,7 +21,14 @@ it("rejects non-owners", async () => {
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { hasGuide } from "../src/guide.ts";
 import { parseTable } from "../src/model.ts";
-import { editablePath, emptyProjectPath, readProjectFile, removeProjectFolder, samplePath } from "./fixture.node.ts";
+import {
+	editablePath,
+	emptyProjectPath,
+	longProjectPath,
+	readProjectFile,
+	removeProjectFolder,
+	samplePath,
+} from "./fixture.node.ts";
 
 it("opens a real local Coding project without Git and shows every field", async () => {
 	const page = await componentPage({ as: "owner" });
@@ -131,6 +138,34 @@ it("scrolls long tables vertically inside the table area while keeping the heade
 	assert.ok(area.scrollTop > 0, "表格区域应能上下滚动");
 	await page.loaded();
 	assert.equal(heading.getBoundingClientRect().top, top, "滚动时表头应保持可见");
+});
+
+it("moves the table with the mouse wheel inside a Coding side pane", async (t) => {
+	const folder = await longProjectPath();
+	t.after(() => removeProjectFolder(folder));
+	const page = await componentPage({ as: "owner" });
+	const workspace = await page.things.makeWorkspace({
+		kind: Project.name,
+		workspace: page.pi,
+		name: "侧栏长清单",
+		input: { folder },
+		by: { kind: "person", person: page.person },
+	});
+	page.render(
+		<div data-pane-body="" style={{ height: "calc(100dvh - 3rem)", overflow: "auto" }}>
+			<div style={{ minHeight: "100%", display: "flex", flexDirection: "column" }}>
+				<Projects workspace={workspace} />
+			</div>
+		</div>,
+	);
+	const first = await page.screen.findByText("滚轮测试 1");
+	await page.loaded();
+	const area = page.screen.getByLabelText("需求清单横向滚动区");
+	assert.ok(area.scrollHeight > area.clientHeight, "侧栏中的表格区域应产生纵向滚动");
+	await page.user.hover(first);
+	await page.user.mouse.wheel(160);
+	await page.loaded();
+	assert.ok(area.scrollTop > 0, "滚轮应推动表格内容上下移动");
 });
 
 it("requires a Git subject, confirms discard, submits a new HEAD and keeps old snapshots read-only", async () => {

@@ -735,3 +735,16 @@
 	flex: none;
 	margin-top: 0.15em;
 }
+
+/* Pi's side split keeps its body scrollable and lets children grow; cap the workspace to that pane so the table is the vertical scroll area. */
+[data-pane-body] .shell {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100dvh - 3rem);
+}
+
+[data-pane-body] .board {
+	flex: 1;
+	height: auto;
+	min-height: 0;
+}
