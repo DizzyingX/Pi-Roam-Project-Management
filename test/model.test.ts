@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { compare, headers, parseTable, type Row } from "../src/model.ts";
 
-const title = "PRJ-001 订单管理系统 · 项目总览";
+const title = "P01 订单管理系统 · 项目总览";
 const line = (row: Row) => `| ${row.join(" | ")} |`;
 const divider = line(headers.map(() => "---"));
 const table = (...body: string[]) => [`# ${title}`, "", line(headers), divider, ...body].join("\n");
@@ -14,7 +14,7 @@ function edit(values: Record<number, string>): Row {
 
 test("project template is valid even without rows; real sample preserves empty cells", () => {
 	const template = parseTable(readFileSync(new URL("./fixtures/template-requirements.md", import.meta.url), "utf8"));
-	assert.deepEqual(template, { title: "PRJ-001 项目名称 · 项目总览", errors: [], rows: [] });
+	assert.deepEqual(template, { title: "P01 项目名称 · 项目总览", errors: [], rows: [] });
 	const sample = parseTable(readFileSync(new URL("./fixtures/sample-requirements.md", import.meta.url), "utf8"));
 	assert.deepEqual(sample.errors, []);
 	assert.equal(sample.rows.length, 4);

@@ -1,6 +1,6 @@
 {
   "name": "pi-roam-project-management",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Coding 侧栏 · 项目需求清单、人工编辑与 Git 历史",
   "keywords": [
     "pi-roam-plugin"

@@ -1,3 +1,9 @@
+## [0.8.0]
+
+- 新建项目改为先选择上级目录，再在该目录下创建 `PXX-项目名称` 新文件夹；不再对已有空目录原地初始化，缺少 `Requirements.md` 时只给出提示。
+- 项目唯一编号统一为 `P00`–`P99`，同时用作目录前缀和 `Requirements.md` 标题；项目名称、编号与目标文件夹在创建前校验，同一上级目录内编号不可重复，失败时回滚整个新文件夹。
+- 更新模板、样张、文档与测试，项目编号不再使用 `PRJ-XXX`。
+
 ## [0.7.0]
 
 - 插件标识改为 `pi-roam.project-management`，名称统一为 Pi-Roam-Project-Management，包名改为 `pi-roam-project-management`；移除旧品牌前缀。

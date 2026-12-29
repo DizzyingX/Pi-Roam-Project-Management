@@ -19,10 +19,10 @@ const selection = obj({
 	folder: str(),
 	git: str(),
 });
-const initialized = obj({ root: path, commit: str(), skipped: arr(str()) });
+const created = obj({ root: path, commit: str(), skipped: arr(str()) });
 const commit = obj({ hash: str(), date: str(), subject: str(), parents: arr(str()), tags: arr(str()) });
 export const Reader = projects.remote("reader", {
-	version: 4,
+	version: 5,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),
@@ -32,9 +32,10 @@ export const Reader = projects.remote("reader", {
 		locate: method(obj({ workspace: WorkspaceId, session: opt(bool()) }), obj({ roots: arr(path) })),
 		requirements: method(obj(at), obj({ text: str(), legacy: bool() })),
 		selectProject: method(obj({ root: path }), selection),
-		initializeProject: method(
-			obj({ root: path, id: str({ min: 1, max: 64 }), name: str({ min: 1, max: 120 }), git: bool() }),
-			initialized,
+		inspectParent: method(obj({ parent: path }), obj({ parent: path, nextId: str(), git: str() })),
+		createProject: method(
+			obj({ parent: path, id: str({ min: 1, max: 4 }), name: str({ min: 1, max: 120 }), git: bool() }),
+			created,
 		),
 		addGuide: method(obj({ root: path, message: str({ min: 1, max: 500 }) }), str()),
 		beginEdit: method(obj({ root: path }), obj({ base: str(), text: str() })),

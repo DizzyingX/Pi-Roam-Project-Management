@@ -26,15 +26,6 @@ const shortcuts = plugin("pi-roam.project-management").pageSlot<readonly string[
 	stored: { version: 1, schema: arr(str({ min: 1, max: 4096 })) },
 });
 export type Access = Held<typeof Reader>;
-type Choice = {
-	root: string;
-	state: string;
-	message: string;
-	title: string;
-	legacy: boolean;
-	folder: string;
-	git: string;
-};
 type Props = { workspace?: WorkspaceId; session?: boolean; editing?: (value: boolean) => void };
 export function Projects(props: Props) {
 	const hold = useHeld(Reader, {}, ["label"]);
@@ -61,22 +52,17 @@ function Browser({ held, workspace, session, editing }: Props & { held: Access }
 	}
 	const [root, setRoot] = useState(""),
 		[lookup, setLookup] = useState(workspace),
-		[manual, setManual] = useState<string[]>([]),
-		[candidate, setCandidate] = useState<Choice>();
+		[manual, setManual] = useState<string[]>([]);
 	const { overlap } = useAction(held.plain);
 	const probe = useAction(held.plain);
-	// Returns an error to the picker without leaving it. A missing table opens the explicit initializer.
-	async function inspectAndOpen(path: string, remember: boolean): Promise<string> {
+	// Returns an error to the picker without leaving it. Only ready projects can be opened; new projects use 新建项目.
+	async function inspectAndOpen(path: string): Promise<string> {
 		const res = await probe.run((ctx) => held.plain.selectProject({ root: path }, ctx));
 		if (res.kind === "failed") return res.error;
 		if (res.kind !== "done") return "";
 		const choice = res.value;
-		if (choice.state === "initialize") {
-			setCandidate(choice);
-			return "";
-		}
-		if (choice.state === "invalid" && remember) return choice.message || "需求清单格式有误";
-		if (remember) pin(choice.root);
+		if (choice.state !== "ready") return choice.message || "无法打开项目目录";
+		pin(choice.root);
 		setRoot(choice.root);
 		return "";
 	}
@@ -99,27 +85,13 @@ function Browser({ held, workspace, session, editing }: Props & { held: Access }
 			setLookup(undefined);
 			if (res.kind === "failed") return;
 			if (res.value.root && res.value.choice) {
-				if (res.value.choice.state === "initialize") setCandidate(res.value.choice);
-				else setRoot(res.value.root);
+				setRoot(res.value.root);
 			} else if (res.value.roots.length > 1) setManual(res.value.roots);
 		});
 		return () => {
 			live = false;
 		};
 	}, [lookup, held, overlap, session, workspace]);
-	if (candidate)
-		return (
-			<Initializer
-				held={held}
-				choice={candidate}
-				back={() => setCandidate(undefined)}
-				done={(path) => {
-					pin(path);
-					setCandidate(undefined);
-					setRoot(path);
-				}}
-			/>
-		);
 	if (root)
 		return (
 			<Board
@@ -137,91 +109,176 @@ function Browser({ held, workspace, session, editing }: Props & { held: Access }
 			held={held}
 			saved={saved}
 			remove={(p) => setSaved((old) => old.filter((x) => x !== p))}
-			select={(path) => inspectAndOpen(path, true)}
+			select={(path) => inspectAndOpen(path)}
 			folders={manual}
+			created={(path) => {
+				pin(path);
+				setRoot(path);
+			}}
 		/>
 	);
 }
-function Initializer({
-	held,
-	choice,
-	back,
-	done,
-}: {
-	held: Access;
-	choice: Choice;
-	back: () => void;
-	done: (path: string) => void;
-}) {
-	const [id, setId] = useState("");
-	const [name, setName] = useState(choice.folder.slice(0, 80));
-	const nested = choice.git === "nested";
-	const [git, setGit] = useState(!nested);
+function NewProject({ held, back, done }: { held: Access; back: () => void; done: (path: string) => void }) {
+	const deviceAction = useAction(held.plain);
+	const inspect = useAction(held.plain);
 	const action = useAction(held.plain);
-	const pending = action.pending;
+	const [device, setDevice] = useState<MachineId>();
+	const [info, setInfo] = useState<{ parent: string; nextId: string; git: string }>();
+	const [checking, setChecking] = useState(false);
+	const [problem, setProblem] = useState("");
+	const [id, setId] = useState("");
+	const [name, setName] = useState("");
+	const [git, setGit] = useState(true);
+	const global = useWorkspace(PI_WORKSPACE, ["info"]);
+	const Picker = useComponent(FolderPicker);
+	const ws = global.kind === "ready" ? global.held.data.info.workspace : undefined;
+	async function choose(path: string) {
+		setDevice(undefined);
+		setProblem("");
+		setChecking(true);
+		const res = await inspect.run((ctx) => held.plain.inspectParent({ parent: path }, ctx));
+		setChecking(false);
+		if (res.kind === "done") {
+			setInfo(res.value);
+			setId(res.value.nextId);
+			setGit(res.value.git === "new");
+		} else if (res.kind === "failed") setProblem(res.error);
+	}
 	async function submit(e: FormEvent) {
 		e.preventDefault();
-		if (pending || !id.trim() || !name.trim()) return;
+		if (!info || action.pending || !id.trim() || !name.trim()) return;
+		setProblem("");
 		const res = await action.run((ctx) =>
-			held.plain.initializeProject(
-				{ root: choice.root, id: id.trim(), name: name.trim(), git: git && !nested },
+			held.plain.createProject(
+				{
+					parent: info.parent,
+					id: id.trim().toUpperCase(),
+					name: name.trim(),
+					git: git && info.git === "new",
+				},
 				ctx,
 			),
 		);
 		if (res.kind === "done") done(res.value.root);
+		else if (res.kind === "failed") setProblem(res.error);
 	}
+	if (device && Picker && ws)
+		return (
+			<>
+				<div className={css.bar}>
+					<h1>选择上级目录</h1>
+					<Button hierarchy="tertiary" onClick={() => setDevice(undefined)}>
+						取消
+					</Button>
+				</div>
+				<Text>选择用来存放新项目的目录，新项目会创建在该目录下面的 PXX-项目名称 文件夹中。</Text>
+				<Picker
+					workspace={ws}
+					machine={device}
+					onPick={choose}
+					onClose={() => setDevice(undefined)}
+					frame="inline"
+				/>
+			</>
+		);
+	if (!info)
+		return (
+			<div className={css.center}>
+				<div className={css.bar}>
+					<h1>新建项目</h1>
+					<Button hierarchy="tertiary" disabled={checking} onClick={back}>
+						取消
+					</Button>
+				</div>
+				<Text>先选择一个上级目录，新项目会创建在该目录下面的 PXX-项目名称 文件夹中。</Text>
+				{problem && (
+					<div role="alert" className={css.notice}>
+						{problem}
+					</div>
+				)}
+				{deviceAction.error && <Text>{deviceAction.error}</Text>}
+				{checking && <Text>正在检查目录…</Text>}
+				<div className={css.bar}>
+					<span />
+					<Button
+						hierarchy="primary"
+						disabled={!ws || !Picker || !!checking}
+						pending={deviceAction.pending}
+						onClick={async () => {
+							setProblem("");
+							const res = await deviceAction.run((ctx) => held.plain.device({}, ctx));
+							if (res.kind === "done") setDevice(res.value);
+							else if (res.kind === "failed") setProblem(res.error);
+						}}
+					>
+						选择目录
+					</Button>
+				</div>
+			</div>
+		);
+	const nested = info.git === "nested";
+	const target = `${info.parent}/${id.trim().toUpperCase() || "PXX"}-${name.trim() || "项目名称"}`;
 	return (
 		<div className={css.center}>
 			<div className={css.bar}>
-				<h1>初始化项目</h1>
-				<Button hierarchy="tertiary" disabled={pending} onClick={back}>
-					取消
-				</Button>
+				<h1>新建项目</h1>
+				<div className={css.centerActions}>
+					<Button
+						hierarchy="tertiary"
+						disabled={action.pending}
+						onClick={() => {
+							setProblem("");
+							setInfo(undefined);
+						}}
+					>
+						重选目录
+					</Button>
+					<Button hierarchy="tertiary" disabled={action.pending} onClick={back}>
+						取消
+					</Button>
+				</div>
 			</div>
-			<div className={css.location}>{choice.root}</div>
-			<Text>这个目录还没有需求清单。创建项目模板后，可直接录入需求并使用 Git 历史。</Text>
+			<div className={css.location}>{info.parent}</div>
+			<Text>新项目会创建在所选目录下面的新文件夹中，项目编号同时用作文件夹前缀和文档标题。</Text>
 			<form className={css.form} onSubmit={submit}>
 				<div className={css.block}>
-					<label className={css.field} htmlFor="projects-init-id">
+					<label className={css.field} htmlFor="projects-new-id">
 						<span>项目编号</span>
 						<Input
-							id="projects-init-id"
+							id="projects-new-id"
 							aria-label="项目编号"
-							placeholder="例如 PRJ-001"
+							placeholder="例如 P01"
 							required
-							maxLength={7}
+							maxLength={3}
 							value={id}
-							disabled={pending}
-							onChange={(e) => setId(e.currentTarget.value)}
+							disabled={action.pending}
+							onChange={(e) => setId(e.currentTarget.value.toUpperCase())}
 						/>
 					</label>
-					<label className={css.field} htmlFor="projects-init-name">
+					<label className={css.field} htmlFor="projects-new-name">
 						<span>项目名称</span>
 						<Input
-							id="projects-init-name"
+							id="projects-new-name"
 							aria-label="项目名称"
+							placeholder="例如 订单管理系统"
 							required
 							maxLength={80}
 							value={name}
-							disabled={pending}
+							disabled={action.pending}
 							onChange={(e) => setName(e.currentTarget.value)}
 						/>
 					</label>
-					<label className={css.check} htmlFor="projects-init-git">
+					<label className={css.check} htmlFor="projects-new-git">
 						<Checkbox.Root
-							id="projects-init-git"
+							id="projects-new-git"
 							checked={git && !nested}
-							disabled={pending || nested}
+							disabled={action.pending || nested}
 							onCheckedChange={(on: boolean) => setGit(on)}
 						>
 							<Checkbox.Indicator />
 						</Checkbox.Root>
 						<span>
-							{nested
-								? "此目录位于其他 Git 仓库内，不能单独初始化仓库"
-								: choice.git === "existing"
-									? "将新增的模板文件提交到当前 Git 仓库"
-									: "创建本地 Git 仓库并提交初始版本"}
+							{nested ? "上级目录位于 Git 仓库内，不能为新项目单独创建仓库" : "创建本地 Git 仓库并提交初始版本"}
 						</span>
 					</label>
 					<Text>
@@ -230,13 +287,17 @@ function Initializer({
 							: "Git 操作会使用本机配置的用户名、邮箱和提交钩子；取消勾选则只创建文件。"}
 					</Text>
 					<Text>
-						将创建 Requirements.md（含固定维护说明）、.gitignore、客户资料索引、原型和开发文档，以及 S01–S03
-						阶段目录。已有文件一律保留，不覆盖。
+						将创建{" "}
+						<strong>
+							{id.trim().toUpperCase() || "PXX"}-{name.trim() || "项目名称"}
+						</strong>
+						：Requirements.md（含固定维护说明）、.gitignore、客户资料索引、原型和开发文档，以及 S01–S03 阶段目录。
 					</Text>
+					<div className={css.location}>{target}</div>
 				</div>
-				{action.error && (
+				{(problem || action.error) && (
 					<div role="alert" className={css.notice}>
-						{action.error}
+						{problem || action.error}
 					</div>
 				)}
 				<div className={css.bar}>
@@ -244,8 +305,8 @@ function Initializer({
 					<Button
 						type="submit"
 						hierarchy="primary"
-						pending={pending}
-						disabled={pending || !id.trim() || !name.trim()}
+						pending={action.pending}
+						disabled={action.pending || !id.trim() || !name.trim()}
 					>
 						创建项目
 					</Button>
@@ -297,14 +358,16 @@ function Center({
 	folders,
 	saved,
 	remove,
+	created,
 }: {
 	held: Access;
 	select: (s: string) => Promise<string>;
 	folders: string[];
 	saved: readonly string[];
 	remove: (path: string) => void;
+	created: (path: string) => void;
 }) {
-	const [adding, setAdding] = useState(false);
+	const [mode, setMode] = useState<"list" | "add" | "new">("list");
 	const [q, setQ] = useState("");
 	const [problem, setProblem] = useState("");
 	const [opening, setOpening] = useState("");
@@ -315,7 +378,7 @@ function Center({
 		setOpening("");
 		if (message) setProblem(message);
 	};
-	if (adding)
+	if (mode === "add")
 		return (
 			<AddProject
 				held={held}
@@ -324,8 +387,19 @@ function Center({
 				saved={saved}
 				back={() => {
 					setProblem("");
-					setAdding(false);
+					setMode("list");
 				}}
+			/>
+		);
+	if (mode === "new")
+		return (
+			<NewProject
+				held={held}
+				back={() => {
+					setProblem("");
+					setMode("list");
+				}}
+				done={created}
 			/>
 		);
 	const visible = saved.filter((root) => root.toLowerCase().includes(q.trim().toLowerCase()));
@@ -333,9 +407,14 @@ function Center({
 		<div className={css.center}>
 			<div className={css.bar}>
 				<h1>项目中心</h1>
-				<Button hierarchy="secondary" iconStart={<AddIcon />} onClick={() => setAdding(true)}>
-					添加项目
-				</Button>
+				<div className={css.centerActions}>
+					<Button hierarchy="primary" iconStart={<AddIcon />} onClick={() => setMode("new")}>
+						新建项目
+					</Button>
+					<Button hierarchy="secondary" onClick={() => setMode("add")}>
+						添加项目
+					</Button>
+				</div>
 			</div>
 			{problem && (
 				<div role="alert" className={css.notice}>
@@ -384,7 +463,7 @@ function Center({
 					</div>
 				);
 			})}
-			{!visible.length && <Text>{saved.length ? "没有匹配的项目" : "暂无项目，请添加一个项目目录。"}</Text>}
+			{!visible.length && <Text>{saved.length ? "没有匹配的项目" : "暂无项目，请新建项目或添加已有项目。"}</Text>}
 		</div>
 	);
 }

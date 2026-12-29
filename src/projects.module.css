@@ -710,6 +710,13 @@
 .scroll .grid th[data-insert="after"] {
 	box-shadow: inset -3px 0 var(--projects-accent);
 }
+.centerActions {
+	display: flex;
+	align-items: center;
+	gap: var(--gap);
+	flex-wrap: wrap;
+}
+
 .form {
 	display: flex;
 	flex-direction: column;

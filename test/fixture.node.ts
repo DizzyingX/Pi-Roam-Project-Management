@@ -26,7 +26,7 @@ export async function longProjectPath() {
 	const base = await readFile(resolve("test/fixtures/sample-requirements.md"), "utf8");
 	const guide = base.slice(base.indexOf("<!-- pi-roam-project-management:maintenance:start -->"));
 	const table = [
-		"# PRJ-009 长清单演示 · 项目总览",
+		"# P09 长清单演示 · 项目总览",
 		"",
 		"| 需求编号 | 功能模块 | 功能点 | 功能描述 | 计划阶段 | 责任人 | 当前状态 | 备注 | 优先级 | 验收标准 | 需求来源 |",
 		"| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

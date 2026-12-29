@@ -79,7 +79,7 @@ export function parseTable(
 	const errors: string[] = [];
 	const rows: Row[] = [];
 	const result = { title, rows, errors };
-	if (!title) errors.push("缺少项目标题（# PRJ-001 项目名称）");
+	if (!title) errors.push("缺少项目标题（# PXX 项目名称 · 项目总览）");
 
 	const tables: number[] = [];
 	for (let i = 1; i < lines.length; i++) {

@@ -19,8 +19,6 @@ it("rejects non-owners", async () => {
 });
 
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { hasGuide } from "../src/guide.ts";
-import { parseTable } from "../src/model.ts";
 import {
 	editablePath,
 	emptyProjectPath,
@@ -245,11 +243,11 @@ it("requires a Git subject, confirms discard, submits a new HEAD and keeps old s
 	await page.screen.findByText("新增记录");
 });
 
-it("offers initialization for an empty directory and creates a valid table with the fixed guide", async (t) => {
+it("does not initialize an existing empty directory and points to 新建项目", async (t) => {
 	const folder = await emptyProjectPath();
 	t.after(() => removeProjectFolder(folder));
 	const page = await componentPage({ as: "owner" });
-	const workspace = await page.things.makeWorkspace({
+	await page.things.makeWorkspace({
 		kind: Project.name,
 		workspace: page.pi,
 		name: "空白项目",
@@ -259,19 +257,17 @@ it("offers initialization for an empty directory and creates a valid table with 
 	page.render(<Projects />);
 	await page.user.click(await page.screen.findByText("添加项目"));
 	await page.user.click(await page.screen.findByText("空白项目"));
-	await page.screen.findByText("初始化项目");
-	await page.user.type(await page.screen.findByLabelText("项目编号"), "PRJ-009");
-	const git = page.screen.getByRole("checkbox");
-	assert.equal(git.getAttribute("aria-checked"), "true");
-	await page.user.click(git);
-	await page.user.click(page.screen.getByRole("button", { name: "创建项目" }));
-	await page.screen.findByText("总表暂无需求");
-	const text = await readProjectFile(folder, "Requirements.md");
-	assert.ok(hasGuide(text));
-	assert.deepEqual(parseTable(text), {
-		title: `PRJ-009 ${folder.split("/").at(-1)} · 项目总览`,
-		errors: [],
-		rows: [],
-	});
-	assert.ok(workspace);
+	await page.screen.findByText(/没有 Requirements.md/);
+	assert.equal(page.screen.queryByText("初始化项目"), null);
+	await assert.rejects(readProjectFile(folder, "Requirements.md"));
+});
+
+it("starts the new project flow by asking for a parent directory", async () => {
+	const page = await componentPage({ as: "owner" });
+	page.render(<Projects />);
+	await page.user.click(await page.screen.findByText("新建项目"));
+	await page.screen.findByText(/先选择一个上级目录/);
+	await page.screen.findByText("选择目录");
+	await page.user.click(page.screen.getByRole("button", { name: "取消" }));
+	await page.screen.findByText("项目中心");
 });

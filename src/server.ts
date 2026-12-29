@@ -16,7 +16,8 @@ import { directory, Reader } from "./contract.ts";
 import {
 	addMaintenanceGuide,
 	beginEdit,
-	initializeProject,
+	createProject,
+	inspectParent,
 	projectRoot,
 	readFileText,
 	readHistory,
@@ -69,8 +70,8 @@ export default defineFacet((host) => {
 					return { roots: [...new Set(paths.map(projectRoot))] };
 				},
 				selectProject: ({ root }, ctx) => perform(ctx, () => selectProject(root)),
-				initializeProject: ({ root, id, name, git }, ctx) =>
-					perform(ctx, () => initializeProject(root, id, name, git)),
+				inspectParent: ({ parent }, ctx) => perform(ctx, () => inspectParent(parent)),
+				createProject: ({ parent, id, name, git }, ctx) => perform(ctx, () => createProject(parent, id, name, git)),
 				addGuide: ({ root, message }, ctx) => perform(ctx, () => addMaintenanceGuide(root, message)),
 				requirements: ({ root, rev }, ctx) => perform(ctx, () => readRequirements(root, rev)),
 				beginEdit: ({ root }, ctx) => perform(ctx, () => beginEdit(root)),

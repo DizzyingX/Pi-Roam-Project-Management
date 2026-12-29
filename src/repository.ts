@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { lstat, mkdir, open, opendir, realpath, rename, rm, rmdir, stat, unlink } from "node:fs/promises";
+import { lstat, mkdir, open, opendir, realpath, rename, rm, stat, unlink } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { appendMaintenance, projectDocument } from "./guide.ts";
@@ -223,13 +223,41 @@ export async function readRequirements(path: string, rev?: string) {
 }
 export type ProjectSelection = {
 	root: string;
-	state: "ready" | "initialize" | "invalid";
+	state: "ready" | "missing" | "invalid";
 	message: string;
 	title: string;
 	legacy: boolean;
 	folder: string;
 	git: "new" | "existing" | "nested";
 };
+export type ParentSelection = {
+	parent: string;
+	nextId: string;
+	git: "new" | "nested";
+};
+const projectId = /^P\d{2}$/;
+const siblingId = /^P(\d{2})(?:[-_]|$)/i;
+async function usedIds(parent: string) {
+	const used = new Set<string>();
+	for await (const entry of await opendir(parent)) {
+		const found = siblingId.exec(entry.name);
+		if (found) used.add(`P${found[1]}`);
+	}
+	return used;
+}
+export async function inspectParent(path: string): Promise<ParentSelection> {
+	const parent = await rootOf(path);
+	const used = await usedIds(parent);
+	let nextId = "";
+	for (let n = 1; n <= 99; n++) {
+		const id = `P${String(n).padStart(2, "0")}`;
+		if (!used.has(id)) {
+			nextId = id;
+			break;
+		}
+	}
+	return { parent, nextId, git: (await gitPlace(parent)) === "new" ? "new" : "nested" };
+}
 async function gitPlace(root: string): Promise<ProjectSelection["git"]> {
 	try {
 		return (await git(root, ["rev-parse", "--show-toplevel"])).trimEnd() === root ? "existing" : "nested";
@@ -241,8 +269,8 @@ export async function selectProject(path: string): Promise<ProjectSelection> {
 	const root = projectRoot(await rootOf(path));
 	const choice: ProjectSelection = {
 		root,
-		state: "initialize",
-		message: "",
+		state: "missing",
+		message: "该目录没有 Requirements.md，不是已有项目；请打开已有项目，或使用“新建项目”选择上级目录创建新项目。",
 		title: "",
 		legacy: false,
 		folder: basename(root),
@@ -270,7 +298,7 @@ export async function selectProject(path: string): Promise<ProjectSelection> {
 		const parsed = parseTable(text);
 		if (!parsed.errors.length) return { ...choice, state: "ready", title: parsed.title, legacy };
 	} catch {
-		// No valid Requirements.md or legacy README table: this directory can be initialized.
+		// No valid Requirements.md or legacy README table: missing existing project.
 	}
 	try {
 		if (/需求编号.*功能模块/.test(await textFile(root, legacyFile)))
@@ -301,154 +329,75 @@ async function commitNewRepo(root: string) {
 		throw Error("请先配置本机 Git 的 user.name 和 user.email，或取消 Git 选项只创建文件");
 	}
 }
-/** Explicit owner action: add only missing scaffold files and never overwrite an existing entry. */
-export async function initializeProject(path: string, id: string, name: string, createGit: boolean) {
-	const root = projectRoot(await rootOf(path));
-	const key = id.trim();
+/** Explicit owner action: create a new PXX-项目名称 folder under the selected parent directory. */
+export async function createProject(parentPath: string, id: string, name: string, createGit: boolean) {
+	const parent = await rootOf(parentPath);
+	const key = id.trim().toUpperCase();
 	const title = name.trim();
-	if (!/^PRJ-(?!000)\d{3}$/.test(key)) throw Error("项目编号格式应为 PRJ-001 至 PRJ-999");
-	if (!title || title.length > 80 || /[\0\r\n]/.test(title) || !title.isWellFormed())
-		throw Error("请填写一行项目名称（最多 80 字）");
-	if ((await selectProject(root)).state !== "initialize")
-		throw Error("该目录已有需求清单，不能重复初始化；请直接打开或修正原清单");
-	if (saving.has(root)) throw Error("该项目正在保存，请稍后重试");
-	saving.add(root);
+	if (!projectId.test(key)) throw Error("项目编号格式应为 P00 至 P99");
+	// biome-ignore lint/suspicious/noControlCharactersInRegex: Reject control characters in folder names.
+	const unsafeName = /[\\/:*?"<>|\x00-\x1f]/;
+	if (!title || title.length > 80 || unsafeName.test(title) || !title.isWellFormed())
+		throw Error('请填写一行项目名称（最多 80 字，不能包含 / \\ : * ? " < > | 等字符）');
+	const used = await usedIds(parent);
+	if (used.has(key)) {
+		const entries = await opendir(parent);
+		let sibling = key;
+		for await (const entry of entries) {
+			const found = siblingId.exec(entry.name);
+			if (found && `P${found[1]}` === key) {
+				sibling = entry.name;
+				break;
+			}
+		}
+		throw Error(`项目编号 ${key} 已被同级目录 ${sibling} 使用，请使用其他编号`);
+	}
+	const folderName = `${key}-${title}`;
+	const root = join(parent, folderName);
 	try {
-		const place = await gitPlace(root);
-		let oldHead: string | null = null;
-		if (createGit) {
-			if (place === "nested") throw Error("该目录位于其他 Git 仓库内，不能单独初始化仓库；请取消 Git 选项");
-			if (place === "existing") {
-				try {
-					await git(root, ["symbolic-ref", "--quiet", "HEAD"]);
-				} catch {
-					throw Error("当前 Git 不在本地分支上，不能自动提交；请切回分支或取消 Git 选项");
-				}
-				try {
-					oldHead = (await git(root, ["rev-parse", "--verify", "HEAD"])).trim();
-				} catch {
-					oldHead = null;
-				}
-			}
-		}
+		await lstat(root);
+		throw Error(`同名项目目录已存在：${folderName}`);
+	} catch (e) {
+		if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+	}
+	const nested = (await gitPlace(parent)) !== "new";
+	if (createGit && nested) throw Error("上级目录位于其他 Git 仓库内，不能为新项目单独创建仓库；请取消 Git 选项");
+	const lock = `${parent}\0${key}`;
+	if (saving.has(lock)) throw Error("该项目正在创建或保存，请稍后重试");
+	saving.add(lock);
+	let created = false;
+	try {
+		await mkdir(root);
+		created = true;
 		const texts: Record<string, string> = { ...TEMPLATE_FILES, [currentFile]: projectDocument(key, title) };
-		const createdDirs: string[] = [];
-		const createdFiles: { rel: string; text: string }[] = [];
-		const skipped: string[] = [];
-		const seen = new Set<string>();
 		for (const [rel, text] of Object.entries(texts)) {
-			let cur = root;
-			for (const part of dirname(rel)
-				.split("/")
-				.filter((x) => x !== ".")) {
-				cur = join(cur, part);
-				if (seen.has(cur)) continue;
-				seen.add(cur);
-				let info: Awaited<ReturnType<typeof lstat>> | undefined;
-				try {
-					info = await lstat(cur);
-				} catch (e) {
-					if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
-				}
-				if (!info) {
-					createdDirs.push(cur);
-					continue;
-				}
-				if (!info.isDirectory() || info.isSymbolicLink())
-					throw Error(`已有同名文件或链接 ${rel} 的上级路径，无法创建目录；未做修改`);
-			}
 			const file = join(root, rel);
-			let info: Awaited<ReturnType<typeof lstat>> | undefined;
+			await mkdir(dirname(file), { recursive: true });
+			const f = await open(file, "wx", 0o644);
 			try {
-				info = await lstat(file);
-			} catch (e) {
-				if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+				await f.writeFile(text);
+				await f.sync();
+			} finally {
+				await f.close();
 			}
-			if (info) {
-				if (rel === currentFile) throw Error("Requirements.md 已存在，不能覆盖");
-				if (!info.isFile() || info.isSymbolicLink()) throw Error(`已有同名文件或目录：${rel}；未做修改`);
-				skipped.push(rel);
-				continue;
-			}
-			createdFiles.push({ rel, text });
 		}
-		let repoCreated = false;
-		let staged = false;
-		const rollback = async () => {
-			if (createGit) {
-				if (repoCreated) await rm(join(root, ".git"), { recursive: true, force: true }).catch(() => {});
-				else if (staged) {
-					const paths = createdFiles.map((f) => f.rel);
-					try {
-						if (oldHead) await git(root, ["reset", "-q", oldHead, "--", ...paths], 2 * 1024 * 1024, true);
-						else
-							await git(
-								root,
-								["rm", "--cached", "-q", "--ignore-unmatch", "--", ...paths],
-								2 * 1024 * 1024,
-								true,
-							);
-					} catch {
-						// Keep cleanup best-effort; files and directories below are still removed.
-					}
-				}
-			}
-			for (const file of createdFiles) await unlink(join(root, file.rel)).catch(() => {});
-			for (const dir of [...createdDirs].sort((a, b) => b.length - a.length)) await rmdir(dir).catch(() => {});
-		};
-		try {
-			for (const dir of createdDirs) await mkdir(dir);
-			for (const file of createdFiles) {
-				const f = await open(join(root, file.rel), "wx", 0o644);
-				try {
-					await f.writeFile(file.text);
-					await f.sync();
-				} finally {
-					await f.close();
-				}
-			}
-			if (!createGit) return { root, commit: "", skipped };
-			if (place === "new") {
-				await git(root, ["init", "-q", "--initial-branch=main"]);
-				repoCreated = true;
-			}
-			await commitNewRepo(root);
-			const paths = createdFiles.map((f) => f.rel);
-			await git(root, ["add", "--", ...paths], 2 * 1024 * 1024, true);
-			staged = true;
-			try {
-				await git(
-					root,
-					["commit", "--only", "-m", `初始化 ${key} 项目模板`, "--", ...paths],
-					2 * 1024 * 1024,
-					true,
-				);
-			} catch (e) {
-				let now: string | null = null;
-				try {
-					now = (await git(root, ["rev-parse", "--verify", "HEAD"])).trim();
-				} catch {
-					// No commit was written; clean up below.
-				}
-				if (now && now !== oldHead) return { root, commit: now, skipped };
-				throw e;
-			}
-			const head = (await git(root, ["rev-parse", "--verify", "HEAD"])).trim();
-			return { root, commit: head, skipped };
-		} catch (e) {
-			await rollback();
-			const reason = reasonOf(e);
-			const message = e instanceof Error ? e.message : "";
-			if (
-				message.startsWith("请先配置本机 Git") ||
-				message.startsWith("该目录位于") ||
-				message.startsWith("当前 Git")
-			)
-				throw e;
-			throw Error(`初始化失败，未保留本次创建的文件。${reason || message || "请检查目录权限和 Git 状态"}`);
-		}
+		if (!createGit) return { root, commit: "", skipped: [] };
+		await git(root, ["init", "-q", "--initial-branch=main"]);
+		await commitNewRepo(root);
+		const paths = Object.keys(texts);
+		await git(root, ["add", "--", ...paths], 2 * 1024 * 1024, true);
+		await git(root, ["commit", "--only", "-m", `新建 ${key} 项目模板`, "--", ...paths], 2 * 1024 * 1024, true);
+		const head = (await git(root, ["rev-parse", "--verify", "HEAD"])).trim();
+		return { root, commit: head, skipped: [] };
+	} catch (e) {
+		if (created) await rm(root, { recursive: true, force: true }).catch(() => {});
+		const reason = reasonOf(e);
+		const message = e instanceof Error ? e.message : "";
+		if (message.startsWith("请先配置本机 Git") || message.startsWith("上级目录位于")) throw e;
+		if (!created) throw e;
+		throw Error(`新建项目失败，未保留本次创建的文件夹。${reason || message || "请检查目录权限和 Git 状态"}`);
 	} finally {
-		saving.delete(root);
+		saving.delete(lock);
 	}
 }
 
