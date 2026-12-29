@@ -35,7 +35,7 @@ Pi Roam Coding 侧栏插件，用一张 `Requirements.md` 需求总表管理软�
 .
 ├── plugin.json / package.json / package-lock.json   插件清单、依赖与脚本
 ├── tsconfig.json / biome.json                       TypeScript 与格式检查配置
-├── README.md / CHANGELOG.md
+├── README.md / CHANGELOG.md / LICENSE
 ├── plugin.ts / contract.ts / web.tsx / server.ts       Pi 必需的根入口（转导出 src/ 实现）
 ├── src/
 │   ├── plugin.ts / contract.ts / web.tsx / server.ts   实现与接口
@@ -169,4 +169,4 @@ npm run test:page
 
 ## 许可证
 
-本仓库尚未声明开源许可证，`package.json` 当前为 `UNLICENSED`。公开共享或允许他人使用、修改、分发前，请由仓库所有者选择许可证并添加 `LICENSE`。
+本项目采用 [MIT License](LICENSE) 开源。你可以自由使用、复制、修改、合并、发布、分发、再许可和销售本软件，唯一要求是保留版权声明和许可声明。软件按“原样”提供，不附带任何担保。

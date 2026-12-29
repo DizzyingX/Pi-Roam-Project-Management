@@ -3,6 +3,7 @@
 - 插件标识改为 `pi-roam.project-management`，名称统一为 Pi-Roam-Project-Management，包名改为 `pi-roam-project-management`；移除旧品牌前缀。
 - 修复需求清单在面板内缺少纵向滚动的问题，新增页面回归测试；README 重写为可独立上传 GitHub 的安装与使用说明。
 - 插件源码统一迁入 `src/`，页面测试宿主脚本归入 `test/page.sh`，根目录只保留清单、配置与说明文件。
+- 采用 MIT License，新增 `LICENSE`，允许自由使用、修改和分发。
 - 新建项目与维护说明使用新的维护说明标记，并继续兼容识别旧标记的已有清单。
 - 源码、测试、README 与更新记录归入 P00 项目的 B02 独立源码仓库，测试夹具随仓库自带。
 
