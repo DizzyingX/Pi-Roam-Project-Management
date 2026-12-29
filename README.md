@@ -29,6 +29,28 @@ Pi Roam Coding 侧栏插件，用一张 `Requirements.md` 需求总表管理软�
 
 插件运行时在 Pi Roam 服务端执行，不需要启动独立的 Web 服务或数据库。
 
+## 仓库结构
+
+```text
+.
+├── plugin.json / package.json / package-lock.json   插件清单、依赖与脚本
+├── tsconfig.json / biome.json                       TypeScript 与格式检查配置
+├── README.md / CHANGELOG.md
+├── plugin.ts / contract.ts / web.tsx / server.ts       Pi 必需的根入口（转导出 src/ 实现）
+├── src/
+│   ├── plugin.ts / contract.ts / web.tsx / server.ts   实现与接口
+│   ├── projects.tsx / board.tsx / requirements.tsx / editor.tsx
+│   ├── split.tsx / scroll.tsx / column-move.ts / projects.module.css
+│   ├── repository.ts / model.ts / guide.ts / template.ts
+│   └── export.ts / timeline.ts
+└── test/
+    ├── fixtures/                                    模板与样张夹具
+    ├── page.sh / run-node.sh                        页面测试宿主与 Node 选择脚本
+    └── *.test.ts / *.test.tsx                       单元测试与页面测试
+```
+
+`plugin.json`、`package.json`、`README.md` 和 Pi 要求的四个根入口文件必须留在仓库根目录；入口实现与全部业务模块放在 `src/`，测试与夹具统一放在 `test/`。
+
 ## 安装
 
 克隆仓库后进入目录，先安装依赖：
@@ -135,13 +157,13 @@ npm run test:page
 
 | 文件 | 作用 |
 | --- | --- |
-| `plugin.ts`、`contract.ts`、`web.tsx` | 插件声明、Reader 契约、Coding 侧栏入口 |
-| `server.ts`、`repository.ts` | 权限检查、项目定位、读取与 Git 操作 |
-| `guide.ts`、`template.ts` | 接手说明和初始化模板 |
-| `model.ts`、`export.ts`、`timeline.ts` | 表格解析与回写、Excel/PDF 导出、提交时间线 |
-| `projects.tsx`、`board.tsx`、`requirements.tsx`、`editor.tsx` | 项目中心、初始化、清单和编辑器界面 |
-| `split.tsx`、`scroll.tsx`、`column-move.ts` | 分栏、滚动按钮、列宽与列序交互 |
-| `test/`、`test-page.sh` | 单元测试、页面测试与临时宿主脚本 |
+| `src/plugin.ts`、`src/contract.ts`、`src/web.tsx` | 插件声明、Reader 契约、Coding 侧栏入口 |
+| `src/server.ts`、`src/repository.ts` | 权限检查、项目定位、读取与 Git 操作 |
+| `src/guide.ts`、`src/template.ts` | 接手说明和初始化模板 |
+| `src/model.ts`、`src/export.ts`、`src/timeline.ts` | 表格解析与回写、Excel/PDF 导出、提交时间线 |
+| `src/projects.tsx`、`src/board.tsx`、`src/requirements.tsx`、`src/editor.tsx` | 项目中心、初始化、清单和编辑器界面 |
+| `src/split.tsx`、`src/scroll.tsx`、`src/column-move.ts` | 分栏、滚动按钮、列宽与列序交互 |
+| `test/` | 单元测试、页面测试、夹具与 `test/page.sh` 宿主脚本 |
 
 版本变化见 [CHANGELOG.md](CHANGELOG.md)。
 

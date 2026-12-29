@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { projectRoot, readFileText, readHistory, readSnapshot } from "../repository.ts";
+import { projectRoot, readFileText, readHistory, readSnapshot } from "../src/repository.ts";
 
 it("reads worktree and commits separately and confines previews", async (t) => {
 	const root = await mkdtemp(join(tmpdir(), "projects-"));
@@ -43,7 +43,7 @@ it("reads worktree and commits separately and confines previews", async (t) => {
 	assert.equal((await readSnapshot(root)).requirements, "new");
 });
 
-import { relatedFiles } from "../repository.ts";
+import { relatedFiles } from "../src/repository.ts";
 
 it("finds supporting evidence by whole IDs and skips unrelated files", async (t) => {
 	const root = await mkdtemp(join(tmpdir(), "projects-"));

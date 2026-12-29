@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { compare, headers, parseTable, type Row } from "../model.ts";
+import { compare, headers, parseTable, type Row } from "../src/model.ts";
 
 const title = "PRJ-001 订单管理系统 · 项目总览";
 const line = (row: Row) => `| ${row.join(" | ")} |`;
@@ -123,7 +123,7 @@ test("scopes separate content from progress; source and remarks are all-only", (
 	assert.equal(compare([withdrawn], [withdrawn])[0].kind, "未变");
 });
 
-import { patchTable } from "../model.ts";
+import { patchTable } from "../src/model.ts";
 
 test("patching preserves bytes outside edited cells, including alternate header order and escaped pipes", () => {
 	const body = edit({ 0: "REQ012", 3: "A\\|B", 7: "[详情](./说明.md)" });

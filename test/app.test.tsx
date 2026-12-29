@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
-import { Projects } from "../projects.tsx";
+import { Projects } from "../src/projects.tsx";
 
 it("opens Projects in an owner page", async () => {
 	const page = await componentPage({ as: "owner" });
@@ -19,8 +19,8 @@ it("rejects non-owners", async () => {
 });
 
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { hasGuide } from "../guide.ts";
-import { parseTable } from "../model.ts";
+import { hasGuide } from "../src/guide.ts";
+import { parseTable } from "../src/model.ts";
 import { editablePath, emptyProjectPath, readProjectFile, removeProjectFolder, samplePath } from "./fixture.node.ts";
 
 it("opens a real local Coding project without Git and shows every field", async () => {

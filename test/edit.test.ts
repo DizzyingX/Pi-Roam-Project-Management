@@ -4,8 +4,8 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { parseTable } from "../model.ts";
-import { beginEdit, readHistory, saveEdit } from "../repository.ts";
+import { parseTable } from "../src/model.ts";
+import { beginEdit, readHistory, saveEdit } from "../src/repository.ts";
 
 async function fixture(t: TestContext) {
 	const root = await mkdtemp(join(tmpdir(), "projects-edit-"));
@@ -73,7 +73,7 @@ it("failed Git commit restores original Requirements and allows retry", async (t
 	assert.equal(git("log", "-1", "--format=%s"), "b");
 });
 
-import { readRequirements, selectProject } from "../repository.ts";
+import { readRequirements, selectProject } from "../src/repository.ts";
 
 it("recognizes historic README only when valid and never edits it", async (t) => {
 	const { root, text, git, file, edits } = await fixture(t);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { strFromU8, unzipSync } from "fflate";
-import { workbook } from "../export.ts";
-import { timeline } from "../timeline.ts";
+import { workbook } from "../src/export.ts";
+import { timeline } from "../src/timeline.ts";
 
 test("XLSX entries preserve strings and do not interpret formulas", () => {
 	const archive = unzipSync(

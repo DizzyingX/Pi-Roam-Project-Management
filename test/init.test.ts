@@ -4,8 +4,15 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it, type TestContext } from "node:test";
-import { appendMaintenance, GUIDE_END, GUIDE_START, hasGuide, MAINTENANCE_GUIDE, projectDocument } from "../guide.ts";
-import { parseTable } from "../model.ts";
+import {
+	appendMaintenance,
+	GUIDE_END,
+	GUIDE_START,
+	hasGuide,
+	MAINTENANCE_GUIDE,
+	projectDocument,
+} from "../src/guide.ts";
+import { parseTable } from "../src/model.ts";
 import {
 	addMaintenanceGuide,
 	beginEdit,
@@ -13,7 +20,7 @@ import {
 	readRequirements,
 	saveEdit,
 	selectProject,
-} from "../repository.ts";
+} from "../src/repository.ts";
 
 async function withGitIdentity(t: TestContext) {
 	const home = await mkdtemp(join(tmpdir(), "projects-home-"));
