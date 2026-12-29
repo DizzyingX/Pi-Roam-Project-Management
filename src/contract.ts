@@ -1,7 +1,7 @@
 import { arr, bool, int, method, obj, opt, Server, str, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
-import { projects } from "./plugin.ts";
+import { projects } from "../plugin.ts";
 export const directory = projects.selection("directory", {
 	kinds: [Project],
 	depth: "everything",

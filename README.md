@@ -36,9 +36,9 @@ Pi Roam Coding 侧栏插件，用一张 `Requirements.md` 需求总表管理软�
 ├── plugin.json / package.json / package-lock.json   插件清单、依赖与脚本
 ├── tsconfig.json / biome.json                       TypeScript 与格式检查配置
 ├── README.md / CHANGELOG.md / LICENSE
-├── plugin.ts / contract.ts / web.tsx / server.ts       Pi 必需的根入口（转导出 src/ 实现）
+├── plugin.ts / contract.ts / web.tsx / server.ts       Pi 必需的根入口；plugin.ts 声明插件名称，其余转导出 src/
 ├── src/
-│   ├── plugin.ts / contract.ts / web.tsx / server.ts   实现与接口
+│   ├── contract.ts / web.tsx / server.ts               接口与入口实现
 │   ├── projects.tsx / board.tsx / requirements.tsx / editor.tsx
 │   ├── split.tsx / scroll.tsx / column-move.ts / projects.module.css
 │   ├── repository.ts / model.ts / guide.ts / template.ts

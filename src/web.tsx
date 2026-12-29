@@ -8,7 +8,7 @@ import { FileLinks } from "@earendil-works/pi-roam/v1/web/files";
 import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useState } from "react";
-import { projects } from "./plugin.ts";
+import { projects } from "../plugin.ts";
 import css from "./projects.module.css";
 import { Projects } from "./projects.tsx";
 
